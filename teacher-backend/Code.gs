@@ -7,6 +7,34 @@ function owner_(){
  return {email,ss:SpreadsheetApp.openById(p.getProperty('SHEET_ID'))};
 }
 function doGet(){owner_();return HtmlService.createHtmlOutputFromFile('Teacher').setTitle('لوحة المعلم | بوابة النتائج').addMetaTag('viewport','width=device-width, initial-scale=1, viewport-fit=cover');}
+
+function teacherLogin(password){
+ owner_();
+ const p=PropertiesService.getScriptProperties(),secret=p.getProperty('TEACHER_PASSWORD');
+ if(!secret||secret.length<12)throw Error('لم يتم ضبط رمز المعلم في خصائص السكريبت');
+ const lock=LockService.getScriptLock();lock.waitLock(10000);
+ try{
+ const now=Date.now();let a=JSON.parse(p.getProperty('TEACHER_ATTEMPTS')||'{}');
+ if(a.until>now)throw Error('تم حظر المحاولات مؤقتا');
+ if(!a.start||now-a.start>=900000)a={start:now,n:0};
+ const hash=v=>Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,v,Utilities.Charset.UTF_8);
+ const x=hash(String(password||'')),y=hash(secret);let diff=0;for(let i=0;i<x.length;i++)diff|=x[i]^y[i];
+ if(diff){a.n++;if(a.n>=5)a.until=now+900000;p.setProperty('TEACHER_ATTEMPTS',JSON.stringify(a));throw Error('رمز غير صحيح');}
+ p.deleteProperty('TEACHER_ATTEMPTS');
+ const token=Utilities.getUuid().replace(/-/g,'')+Utilities.getUuid().replace(/-/g,'');
+ CacheService.getUserCache().put('teacher:'+token,'1',1800);
+ return token;
+ }finally{lock.releaseLock();}
+}
+function requireSession_(token){
+ const o=owner_();
+ if(typeof token!=='string'||! /^[a-f0-9]{64}$/.test(token))throw Error('SESSION_EXPIRED');
+ const c=CacheService.getUserCache(),key='teacher:'+token;
+ if(c.get(key)!=='1')throw Error('SESSION_EXPIRED');
+ c.put(key,'1',1800);return o;
+}
+function teacherLogout(token){owner_();if(typeof token==='string'&&/^[a-f0-9]{64}$/.test(token))CacheService.getUserCache().remove('teacher:'+token);return true;}
+
 function grade_(raw,display,max){
  if(typeof raw==='number'&&Number.isFinite(raw)&&raw>=0&&raw<=max)return raw;
  const t=String(display||'').trim().replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)-(c.charCodeAt(0)<1776?1632:1776))).replace(/[٫,،]/g,'.');
@@ -26,12 +54,12 @@ function readTerm_(s){
  return {code,name,grades,display:TOOLS_.map(t=>r[t.col-1]),total,invalid:TOOLS_.map((t,j)=>grades[j]===null&&!!r[t.col-1]&&!/^[-—]$/.test(r[t.col-1]))};
  }).filter(Boolean);
 }
-function listStudents(){
- const {ss}=owner_(),a=readTerm_(ss.getSheetByName(TERMS_[0])),b=readTerm_(ss.getSheetByName(TERMS_[1])),map=new Map(b.map(x=>[x.code,x]));
+function listStudents(token){
+ const {ss}=requireSession_(token),a=readTerm_(ss.getSheetByName(TERMS_[0])),b=readTerm_(ss.getSheetByName(TERMS_[1])),map=new Map(b.map(x=>[x.code,x]));
  return {tools:TOOLS_,students:a.map(x=>{const y=map.get(x.code)||null;const annual=x.total!==null&&y&&y.total!==null?(x.total+y.total)/2:null;return {code:x.code,name:x.name,first:x,second:y,annual,critical1:x.total!==null&&x.total>=47&&x.total<50,criticalAnnual:annual!==null&&annual>=48&&annual<50};})};
 }
-function saveGrade(change){
- const {ss,email}=owner_(),lock=LockService.getScriptLock();
+function saveGrade(token,change){
+ const {ss,email}=requireSession_(token),lock=LockService.getScriptLock();
  if(!lock.tryLock(10000))throw Error('الخدمة مشغولة، أعد المحاولة');
  try{
  const term=Number(change.term),idx=Number(change.tool),code=String(change.code),reason=String(change.reason||'').trim(),approval=String(change.approval||'').trim();
