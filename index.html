@@ -785,17 +785,17 @@ html{-webkit-text-size-adjust:100%}body{font-family:'Noto Sans Arabic',Tahoma,Ar
           </div>
           <div class="search-title">
             الاستعلام عن الدرجات
-            <small>أدخل الرقم التعريفي للطالب</small>
+            <small>أدخل رمز الوصول الخاص بالطالب</small>
           </div>
         </div>
 
         <div class="input-wrapper">
           <i class="fas fa-id-card input-icon"></i>
           <input 
-            type="text" 
-            id="studentId" inputmode="numeric" autocomplete="off" aria-label="الرقم التعريفي للطالب" 
+            type="password" 
+            id="studentId" inputmode="text" autocapitalize="off" spellcheck="false" autocomplete="off" aria-label="رمز الوصول الخاص بالطالب" 
             class="input-field"
-            placeholder="مثال: 12345"
+            placeholder="رمز الوصول الخاص بك"
             onkeypress="if(event.key==='Enter'){ checkResult(); }"
           >
         </div>
@@ -805,8 +805,8 @@ html{-webkit-text-size-adjust:100%}body{font-family:'Noto Sans Arabic',Tahoma,Ar
             <i class="fas fa-eye"></i>
             عرض النتيجة
           </button>
-          <button class="btn btn-secondary btn-icon" onclick="loadData()" title="تحديث البيانات" aria-label="تحديث البيانات" id="refreshBtn">
-            <i class="fas fa-sync-alt"></i>
+          <button class="btn btn-secondary btn-icon" onclick="clearResult(); document.getElementById('studentId').value=''; setStatus('',''); document.getElementById('studentId').focus();" title="مسح الاستعلام" aria-label="مسح الاستعلام" id="refreshBtn">
+            <i class="fas fa-eraser"></i>
           </button>
           <button class="btn btn-secondary" id="printBtn" onclick="printTable()">
             <i class="fas fa-print"></i>
@@ -842,13 +842,14 @@ html{-webkit-text-size-adjust:100%}body{font-family:'Noto Sans Arabic',Tahoma,Ar
   <div id="printSection"></div>
 
   <script>
-    let results = Object.create(null);
+    
+    const PRIVACY_VERIFIED = true;
     let currentStudentData = null;
     let loading = false;
     let ready = false, statusTimer, currentStudentId;
     function clearResult() { currentStudentData = null; currentStudentId = null; document.getElementById("result").textContent = ""; document.getElementById("printSection").textContent = ""; document.getElementById("printBtn").classList.remove("visible"); }
 
-    const GOOGLE_SHEET_URL = "https://docs.google.com/spreadsheets/d/1bY6sJ2CaLy7olcCpmX6V7HMuoGZIC6G9VcPWpk0eFGw/gviz/tq?tqx=out:json";
+    const API_URL = "https://script.google.com/macros/s/AKfycbwLvjlDOO8Mj2PZEeweXXvvfcMVBrFGR7C6CPbffPNYy2b1Oiysu__QW9mT1CnnkiziRg/exec"; // Set deployed Apps Script /exec URL here.
 
     function setStatus(msg, type) {
       clearTimeout(statusTimer);
@@ -870,50 +871,10 @@ html{-webkit-text-size-adjust:100%}body{font-family:'Noto Sans Arabic',Tahoma,Ar
       el.innerHTML = `<i class="fas ${icon}"></i> <span>${msg}</span>`;
     }
 
-    async function loadData() {
-      if (loading) return;
-      loading = true; ready = false; clearResult();
-      document.getElementById("btnShow").disabled = true;
-      document.getElementById("refreshBtn").disabled = true;
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 15000);
-      setStatus("جاري مزامنة البيانات من الخادم...", "loading");
-      
-      try {
-        const response = await fetch(GOOGLE_SHEET_URL, {signal:controller.signal,cache:"no-store"});
-        if (!response.ok) throw new Error("HTTP error");
-        const text = await response.text();
-        const cleaned = text.replace("/*O_o*/", "").replace("google.visualization.Query.setResponse(", "").replace(");", "");
-        const data = JSON.parse(cleaned);
-        if (data.status === "error" || !Array.isArray(data.table?.rows)) throw new Error("Invalid response");
-        const rows = data.table.rows;
+    function loadData() { clearResult(); if (!API_URL || !PRIVACY_VERIFIED) setStatus("الاستعلام الآمن قيد التهيئة.", "loading"); else setStatus("", ""); document.getElementById("btnShow").disabled = !API_URL || !PRIVACY_VERIFIED; }
 
-        results = Object.create(null);
-        rows.forEach(row => {
-          const c = row.c;
-          if (!c || !c[0] || !c[0].v) return;
-          const id = c[0].v.toString().trim();
-          results[id] = {
-            
-            oral: c[2]?.v ?? 0,
-            homework: c[3]?.v ?? 0,
-            listening: c[4]?.v ?? 0,
-            exam1: c[5]?.v ?? 0,
-            exam2: c[6]?.v ?? 0,
-            writing: c[7]?.v ?? 0,
-            final: c[9]?.v ?? 0,
-            total: (parseFloat(c[2]?.v)||0) + (parseFloat(c[3]?.v)||0) + (parseFloat(c[4]?.v)||0) + (parseFloat(c[5]?.v)||0) + (parseFloat(c[6]?.v)||0) + (parseFloat(c[7]?.v)||0)
-          };
-        });
-        ready = true;
-        setStatus("تم تحديث قاعدة البيانات بنجاح ✓", "success");
-        statusTimer = setTimeout(() => setStatus("", ""), 3000);
-      } catch (err) {
-        setStatus("فشل في تحديث البيانات. تحقق من الاتصال", "error");
-      } finally { clearTimeout(timeout); loading = false; document.getElementById("btnShow").disabled = !ready; document.getElementById("refreshBtn").disabled = false; }
-    }
-
-    function getLevel(s) {
+        function getLevel(s) {
+      if (typeof s !== "number" || !Number.isFinite(s)) return "غير مكتمل";
       if (s >= 90) return "ممتاز (أ)";
       if (s >= 80) return "جيد جداً (ب)";
       if (s >= 65) return "جيد (ج)";
@@ -926,24 +887,38 @@ html{-webkit-text-size-adjust:100%}body{font-family:'Noto Sans Arabic',Tahoma,Ar
       return (v === -1 || v === "-1") ? "—" : (v == null || v === "" || !Number.isFinite(Number(v)) ? "—" : Number(v)); 
     }
 
-    function checkResult() {
-      if (loading || !ready) return;
+    async function checkResult() {
+      if (loading || !API_URL) return;
       clearResult();
-      const id = document.getElementById("studentId").value.trim();
+      const input = document.getElementById("studentId");
+      const token = input.value.trim();
+      if (!PRIVACY_VERIFIED) { setStatus("الخدمة قيد التأمين؛ يرجى المحاولة بعد اعتمادها.", "error"); return; }
+      if (!/^[A-Za-z0-9_-]{32,128}$/.test(token)) { setStatus("تحقق من رمز الوصول الخاص بك.", "error"); return; }
       const resDiv = document.getElementById("result");
       const printBtn = document.getElementById("printBtn");
-
-      if (!id || !results[id]) {
-        setStatus("رقم الطالب غير صحيح أو غير مسجل", "error");
-        resDiv.innerHTML = "";
-        printBtn.classList.remove("visible");
-        return;
-      }
-
+      const btn = document.getElementById("btnShow");
+      loading = true; btn.disabled = true;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 20000);
+      setStatus("جارٍ التحقق من النتيجة...", "loading");
+      let st;
+      try {
+        const response = await fetch(API_URL, {method:"POST",body:new URLSearchParams({token}),signal:controller.signal,cache:"no-store",credentials:"omit"});
+        if (!response.ok) throw Error("HTTP");
+        const data = await response.json();
+        if (input.value.trim() !== token) { setStatus("", ""); return; }
+        if (!data.ok || !data.grades) { setStatus("تعذر العثور على النتيجة. تحقق من الرمز.", "error"); return; }
+        st = data.grades;
+        const limits = {oral:10,homework:5,listening:5,exam1:15,exam2:15,writing:10,final:40};
+        Object.keys(limits).forEach(k => { if (typeof st[k] !== "number" || !Number.isFinite(st[k]) || st[k]<0 || st[k]>limits[k]) st[k]=null; });
+        const items = ["oral","homework","listening","exam1","exam2","writing"];
+        st.total = items.every(k=>st[k]!==null) ? items.reduce((a,k)=>a+st[k],0) : null;
+      } catch (_) { setStatus("تعذر الاتصال بخدمة النتائج. حاول مجددًا.", "error"); return; }
+      finally { clearTimeout(timeout); loading = false; btn.disabled = !API_URL || !PRIVACY_VERIFIED; }
       setStatus("", "");
-      const st = results[id];
-      currentStudentData = st; currentStudentId = id;
-      const grandTotal = st.total + (parseFloat(st.final) || 0);
+      currentStudentData = st;
+      currentStudentId = null;
+      const grandTotal = st.total === null || st.final === null ? "—" : st.total + st.final;
 
       resDiv.innerHTML = `
         <div class="result-header">
@@ -1040,7 +1015,7 @@ html{-webkit-text-size-adjust:100%}body{font-family:'Noto Sans Arabic',Tahoma,Ar
     function printTable() {
       if (!currentStudentData) return;
       const st = currentStudentData;
-      const gt = st.total + (parseFloat(st.final) || 0);
+      const gt = st.total === null || st.final === null ? "—" : st.total + st.final;
       const ps = document.getElementById("printSection");
       
       ps.innerHTML = `
@@ -1052,7 +1027,7 @@ html{-webkit-text-size-adjust:100%}body{font-family:'Noto Sans Arabic',Tahoma,Ar
             </div>
             
             <div style="display: flex; justify-content: space-between; background: #f8f6f0; padding: 15px 20px; border-radius: 10px; margin-bottom: 25px;">
-              <span><strong>رقم الطالب:</strong> ${escapeText(currentStudentId)}</span>
+              <span><strong>تقرير درجات الطالب</strong></span>
               <span><strong>التاريخ:</strong> ${new Date().toLocaleDateString('ar-EG')}</span>
             </div>
             
@@ -1064,7 +1039,7 @@ html{-webkit-text-size-adjust:100%}body{font-family:'Noto Sans Arabic',Tahoma,Ar
                 </tr>
               </thead>
               <tbody>
-                <tr><td style="padding: 10px; border: 1px solid #ddd;">أعمال الفصل الأول (من 60)</td><td style="padding: 10px; border: 1px solid #ddd; font-weight: bold;">${st.total}</td></tr>
+                <tr><td style="padding: 10px; border: 1px solid #ddd;">أعمال الفصل الأول (من 60)</td><td style="padding: 10px; border: 1px solid #ddd; font-weight: bold;">${normalize(st.total)}</td></tr>
                 <tr><td style="padding: 10px; border: 1px solid #ddd;">الاختبار النهائي (من 40)</td><td style="padding: 10px; border: 1px solid #ddd; font-weight: bold;">${normalize(st.final)}</td></tr>
                 <tr style="background: #c69a50; color: #123c37;">
                   <td style="padding: 12px; border: 1px solid #ddd; font-weight: bold;">المجموع النهائي</td>
