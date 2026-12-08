@@ -768,6 +768,45 @@ html{-webkit-text-size-adjust:100%}body{font-family:'Noto Sans Arabic',Tahoma,Ar
 @media print{@page{size:A4;margin:12mm}.year-results{margin:0}.year-results .year-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.year-results .year-card{padding:9px;box-shadow:none;break-inside:avoid;border-radius:5px}.year-results .term-head{margin-bottom:6px}.year-results .term-no{height:26px;min-width:26px}.year-results .term-head h3{font-size:11pt}.year-results .term-hero{padding:6px}.year-results .hero-number{font-size:19pt}.year-results .term-metrics{margin:4px 0}.year-results .term-metrics>div{padding:5px}.year-results .term-metrics strong{font-size:12pt}.year-results details{margin-top:4px}.year-results summary{padding:3px 0}.year-results .term-table th,.year-results .term-table td{font-size:9pt;padding:4px 2px}.year-results .annual-result{background:white;color:#18332e;border:1px solid #a8bfb2;padding:9px;margin-top:8px;break-inside:avoid}.year-results .annual-result h3,.year-results .annual-result p,.year-results .annual-value>strong,.year-results .annual-kicker{color:#18332e}.year-results .annual-value>strong{font-size:17pt}.year-results .results-heading{margin-bottom:6px}.year-results .results-heading h2{font-size:13pt}.year-results .result-level{font-size:9pt;padding:3px 5px}}
 
 .teacher-access{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border:1px solid #a8bfb2;border-radius:10px;background:#fff;color:#145b50;text-decoration:none;font-weight:700;margin-bottom:10px;max-width:100%;touch-action:manipulation}.teacher-access span{font-size:.8rem;font-weight:400}.teacher-access:focus-visible{outline:3px solid #c69a50;outline-offset:3px}
+
+/* Independent print sheet — no screen-width cards or collapsible content */
+#printPreview[hidden]{display:none!important}
+#printPreview{max-width:850px;margin:0 auto;padding:12px;direction:rtl}
+body.print-preview-open .main-container{display:none!important}
+#printPreview #printSection{display:block}
+.print-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.print-actions button{font:inherit;border:1px solid #145b50;border-radius:9px;min-height:46px;padding:8px 14px;background:#145b50;color:#fff;cursor:pointer;flex:1 1 150px}
+.print-actions #closePrint{background:#fff;color:#145b50}
+.print-actions p{flex-basis:100%;font-size:.83rem;color:#52665d}
+.paper-report{font-family:Tahoma,Arial,sans-serif;background:#fff;color:#18332e;padding:clamp(8px,3vw,22px);border:1px solid #d9e5dd;border-radius:10px;line-height:1.5;box-sizing:border-box}
+.paper-report .paper-head{text-align:center;border-bottom:3px solid #145b50;padding-bottom:10px;margin-bottom:12px}
+.paper-report h1{font-size:clamp(1.1rem,3vw,1.5rem);color:#145b50;margin:0 0 5px}
+.paper-report p{font-size:.83rem;margin:4px 0}
+.paper-report .paper-table{border-collapse:collapse;table-layout:fixed;width:100%;font-size:clamp(.74rem,2.5vw,.94rem);margin:0;color:#18332e}
+.paper-report .paper-table th,.paper-report .paper-table td{border:1px solid #b9c9bf;padding:8px 4px;text-align:center;overflow-wrap:anywhere;background:white;color:#18332e;line-height:1.45}
+.paper-report .paper-table tbody th{text-align:right;font-weight:500}
+.paper-report .paper-table thead th,.paper-report .paper-total th,.paper-report .paper-total td,.paper-report .paper-level th,.paper-report .paper-level td{background:#e9f1eb;font-weight:700}
+.paper-report .paper-exam th,.paper-report .paper-exam td{background:#f8f1e3}
+.paper-report bdi{white-space:nowrap;display:inline-block;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.paper-report .paper-annual{margin-top:12px;padding:12px;border:1px solid #145b50;border-radius:6px;text-align:center}
+.paper-report .paper-annual h2{font-size:1rem;color:#145b50;margin:0 0 5px}
+.paper-report .paper-annual strong{font-size:1.2rem}
+.paper-report .paper-foot{text-align:center;margin-top:14px;font-size:.78rem;color:#52665d}
+@media print{
+ @page{size:A4 portrait;margin:12mm}
+ html,body{width:auto!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;background:white!important}
+ .main-container,.print-actions,.bg-pattern,.geometric-decoration{display:none!important}
+ #printPreview,#printPreview[hidden],#printSection{display:block!important;position:static!important;max-width:none!important;width:auto!important;height:auto!important;min-height:0!important;overflow:visible!important;margin:0!important;padding:0!important}
+ .paper-report{border:0!important;border-radius:0!important;padding:0!important;font-size:11pt;box-shadow:none!important}
+ .paper-report .paper-head{margin-bottom:10pt;padding-bottom:7pt}
+ .paper-report h1{font-size:17pt}.paper-report p{font-size:10pt}
+ .paper-report .paper-table{font-size:10pt;break-inside:avoid;page-break-inside:avoid}
+ .paper-report .paper-table th,.paper-report .paper-table td{padding:6pt 3pt}
+ .paper-report .paper-table tr,.paper-report .paper-annual{break-inside:avoid;page-break-inside:avoid}
+ .paper-report .paper-annual{margin-top:10pt;padding:8pt}.paper-report .paper-annual h2{font-size:12pt}.paper-report .paper-foot{font-size:9pt}
+ .paper-report *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
 </style>
 </head>
 
@@ -875,7 +914,7 @@ html{-webkit-text-size-adjust:100%}body{font-family:'Noto Sans Arabic',Tahoma,Ar
   </div>
 
   <!-- قسم الطباعة -->
-  <div id="printSection"></div>
+  <section id="printPreview" hidden aria-label="معاينة الطباعة"><div class="print-actions"><button type="button" id="nativePrint">طباعة / حفظ PDF</button><button type="button" id="closePrint">رجوع إلى النتائج</button><p>على الهاتف أو الآيباد، اختر الطباعة من قائمة مشاركة المتصفح إذا لم تفتح نافذة الطباعة.</p></div><div id="printSection"></div></section>
 
   <script>
     
@@ -883,7 +922,7 @@ html{-webkit-text-size-adjust:100%}body{font-family:'Noto Sans Arabic',Tahoma,Ar
     let currentStudentData = null;
     let loading = false;
     let ready = false, statusTimer, currentStudentId;
-    function clearResult() { currentStudentData = null; currentStudentId = null; document.getElementById("result").textContent = ""; document.getElementById("printSection").textContent = ""; document.getElementById("printBtn").classList.remove("visible"); }
+    function clearResult() { closePrintPreview(); currentStudentData = null; currentStudentId = null; document.getElementById("result").textContent = ""; document.getElementById("printSection").textContent = ""; document.getElementById("printBtn").classList.remove("visible"); }
 
     const API_URL = "https://script.google.com/macros/s/AKfycbwLvjlDOO8Mj2PZEeweXXvvfcMVBrFGR7C6CPbffPNYy2b1Oiysu__QW9mT1CnnkiziRg/exec"; // Set deployed Apps Script /exec URL here.
 
@@ -990,19 +1029,40 @@ html{-webkit-text-size-adjust:100%}body{font-family:'Noto Sans Arabic',Tahoma,Ar
       const grandTotal = st.total === null || st.final === null ? "—" : st.total + st.final;
 
       resDiv.innerHTML = annualCards(st,second);
-      currentStudentData = {first:st,second};
+      currentStudentData = {first:st,second,code};
+      document.getElementById("printSection").innerHTML=printReport(currentStudentData);
       printBtn.classList.add("visible");
     }
 
+    function printReport(data){
+      const first=data.first,second=data.second,a=termSummary(first),b=termSummary(second);
+      const average=a.total!==null&&b.total!==null?(a.total+b.total)/2:null;
+      const items=[["العرض الشفوي","oral",10],["الواجب المنزلي","homework",5],["التسميع","listening",5],["الاختبار القصير الأول","exam1",15],["الاختبار القصير الثاني","exam2",15],["التعبير الكتابي","writing",10],["الامتحان النهائي","final",40]];
+      const fmt=n=>typeof n==="number"&&Number.isFinite(n)?String(Number(n.toFixed(8))):"—";
+      const val=(g,k,m)=>g&&typeof g[k]==="number"&&Number.isFinite(g[k])&&g[k]>=0&&g[k]<=m?g[k]:null;
+      const frac=(n,m)=>'<bdi dir="ltr">'+fmt(n)+' / '+m+'</bdi>';
+      const row=(label,max,x,y,cls='')=>'<tr class="'+cls+'"><th scope="row">'+label+'</th><td>'+max+'</td><td>'+frac(x,max)+'</td><td>'+frac(y,max)+'</td></tr>';
+      const code=escapeText(data.code||"");
+      return '<article class="paper-report" dir="rtl"><div class="paper-head"><h1>كشف درجات اللغة العربية</h1><p>مدرسة سعد بن معاذ للتعليم الأساسي · العام الدراسي 2026 / 2027</p><p>الصف الخامس | كود الطالب: <bdi dir="ltr">'+code+'</bdi></p></div><table class="paper-table"><colgroup><col style="width:40%"><col style="width:12%"><col style="width:24%"><col style="width:24%"></colgroup><thead><tr><th scope="col">أداة التقويم</th><th scope="col">الكبرى</th><th scope="col">الفصل الأول</th><th scope="col">الفصل الثاني</th></tr></thead><tbody>'+items.map(([l,k,m])=>row(l,m,val(first,k,m),val(second,k,m),k==="final"?"paper-exam":"")).join('')+row("مجموع التقويم المستمر",60,a.continuous,b.continuous,"paper-total")+row("نتيجة الفصل",100,a.total,b.total,"paper-total")+'<tr class="paper-level"><th scope="row">مستوى الأداء</th><td>—</td><td>'+getLevel(a.total)+'</td><td>'+getLevel(b.total)+'</td></tr></tbody></table><div class="paper-annual"><h2>مستوى الأداء السنوي في اللغة العربية</h2><strong>'+frac(average,100)+' · '+getLevel(average)+'</strong><p>'+(average===null?'بانتظار اكتمال الفصلين الدراسيين':'متوسط نتيجة الفصلين الدراسيين')+'</p></div><div class="paper-foot">الأستاذ خليل البلوشي · تقرير متابعة غير رسمي<br>الشرطة تعني أن الدرجة لم تُرصد أو أن النتيجة غير مكتملة.</div></article>';
+    }
+    function closePrintPreview(){
+      document.getElementById("printPreview").hidden=true;
+      document.body.classList.remove("print-preview-open");
+    }
     function printTable(){
       if(!currentStudentData)return;
-      document.getElementById("printSection").innerHTML='<div dir="rtl"><h2>تقرير أداء الطالب في اللغة العربية – 2026 / 2027</h2>'+annualCards(currentStudentData.first,currentStudentData.second,true)+'<p>الأستاذ خليل البلوشي · تقرير متابعة غير رسمي</p></div>';
-      window.print();
+      document.getElementById("printSection").innerHTML=printReport(currentStudentData);
+      document.getElementById("printPreview").hidden=false;
+      document.body.classList.add("print-preview-open");
+      window.scrollTo(0,0);
+      document.getElementById("nativePrint").focus();
     }
+    document.getElementById("nativePrint").addEventListener("click",()=>{if(currentStudentData)window.print();});
+    document.getElementById("closePrint").addEventListener("click",()=>{closePrintPreview();document.getElementById("printBtn").focus();});
 
     document.getElementById("studentId").addEventListener("input", clearResult);
     document.getElementById("studentCode").addEventListener("input", clearResult);
-    window.addEventListener("afterprint", () => { document.getElementById("printSection").textContent = ""; });
+
     window.addEventListener("DOMContentLoaded", loadData);
   </script>
 </body>
