@@ -843,12 +843,13 @@ html{-webkit-text-size-adjust:100%}body{font-family:'Noto Sans Arabic',Tahoma,Ar
 
   <script>
     
+    const PRIVACY_VERIFIED = false;
     let currentStudentData = null;
     let loading = false;
     let ready = false, statusTimer, currentStudentId;
     function clearResult() { currentStudentData = null; currentStudentId = null; document.getElementById("result").textContent = ""; document.getElementById("printSection").textContent = ""; document.getElementById("printBtn").classList.remove("visible"); }
 
-    const API_URL = ""; // Set deployed Apps Script /exec URL here.
+    const API_URL = "https://script.google.com/macros/s/AKfycbwLvjlDOO8Mj2PZEeweXXvvfcMVBrFGR7C6CPbffPNYy2b1Oiysu__QW9mT1CnnkiziRg/exec"; // Set deployed Apps Script /exec URL here.
 
     function setStatus(msg, type) {
       clearTimeout(statusTimer);
@@ -870,7 +871,7 @@ html{-webkit-text-size-adjust:100%}body{font-family:'Noto Sans Arabic',Tahoma,Ar
       el.innerHTML = `<i class="fas ${icon}"></i> <span>${msg}</span>`;
     }
 
-    function loadData() { clearResult(); if (!API_URL) setStatus("الاستعلام الآمن قيد التهيئة.", "loading"); else setStatus("", ""); document.getElementById("btnShow").disabled = !API_URL; }
+    function loadData() { clearResult(); if (!API_URL || !PRIVACY_VERIFIED) setStatus("الاستعلام الآمن قيد التهيئة.", "loading"); else setStatus("", ""); document.getElementById("btnShow").disabled = !API_URL || !PRIVACY_VERIFIED; }
 
         function getLevel(s) {
       if (typeof s !== "number" || !Number.isFinite(s)) return "غير مكتمل";
@@ -891,6 +892,7 @@ html{-webkit-text-size-adjust:100%}body{font-family:'Noto Sans Arabic',Tahoma,Ar
       clearResult();
       const input = document.getElementById("studentId");
       const token = input.value.trim();
+      if (!PRIVACY_VERIFIED) { setStatus("الخدمة قيد التأمين؛ يرجى المحاولة بعد اعتمادها.", "error"); return; }
       if (!/^[A-Za-z0-9_-]{32,128}$/.test(token)) { setStatus("تحقق من رمز الوصول الخاص بك.", "error"); return; }
       const resDiv = document.getElementById("result");
       const printBtn = document.getElementById("printBtn");
@@ -912,7 +914,7 @@ html{-webkit-text-size-adjust:100%}body{font-family:'Noto Sans Arabic',Tahoma,Ar
         const items = ["oral","homework","listening","exam1","exam2","writing"];
         st.total = items.every(k=>st[k]!==null) ? items.reduce((a,k)=>a+st[k],0) : null;
       } catch (_) { setStatus("تعذر الاتصال بخدمة النتائج. حاول مجددًا.", "error"); return; }
-      finally { clearTimeout(timeout); loading = false; btn.disabled = !API_URL; }
+      finally { clearTimeout(timeout); loading = false; btn.disabled = !API_URL || !PRIVACY_VERIFIED; }
       setStatus("", "");
       currentStudentData = st;
       currentStudentId = null;
