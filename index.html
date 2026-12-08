@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <title>بوابة نتائج الطلاب | الأستاذ خليل البلوشي</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Kufi+Arabic:wght@400;600;800;900&family=Changa:wght@300;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 
   <style>
     :root {
-      --gold: #d4a853;
+      --gold: #c69a50;
       --gold-light: #f5e6c8;
       --gold-dark: #b8923a;
-      --navy: #0a1628;
+      --navy: #123c37;
       --navy-light: #152238;
       --navy-lighter: #1e3050;
       --teal: #2dd4bf;
@@ -724,6 +724,17 @@
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
+
+/* هوية المحبرة */
+:root{--navy:#f4f7f3;--navy-light:#fff;--navy-lighter:#e8f2ec;--text-light:#18332e;--text-muted:#52665d;--gold:#145b50;--gold-dark:#123c37;--gold-light:#145b50;--teal:#145b50;--cream:#18332e}
+html{-webkit-text-size-adjust:100%}body{font-family:'Noto Sans Arabic',Tahoma,Arial,sans-serif;line-height:1.8;overflow-x:visible;background:#f4f7f3}
+.bg-pattern,.geometric-decoration,.logo-ring{display:none}header{background:#123c37;color:white;border-radius:18px;padding:20px 14px;margin-bottom:18px;border-bottom:4px solid #c69a50}header h1{font-family:inherit;color:white;background:none;-webkit-text-fill-color:white;font-size:clamp(1.5rem,3vw,2.2rem)}header h2{color:#f2d59d!important;font-size:1rem!important}.header-subtitle{color:#e2efe7;flex-wrap:wrap;gap:8px}.header-subtitle i{color:#f2d59d}.header-badge{background:#ffffff18;color:#f2d59d;margin-bottom:8px}.logo-wrapper{width:56px;height:56px;margin:0 auto 8px}.logo-icon{inset:0;background:#ffffff18;box-shadow:none}.logo-icon i{color:#f2d59d;background:none;-webkit-text-fill-color:#f2d59d;font-size:24px}
+.main-container{max-width:1180px;padding:18px 16px 30px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}.content-wrapper{grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}.card,.stat-card,.table-card{background:#fff;border:1px solid #d9e5dd;box-shadow:0 2px 12px #163b290d;border-radius:16px;min-width:0}.card{padding:clamp(16px,3vw,26px)}.sidebar-card{background:#e8f2ec}.card::before{display:none}.quote-text{font-family:inherit}.quote-mark{display:none}.search-icon-box,.btn-primary,.row-total,.stat-card.grade{background:#145b50!important;color:#fff!important;box-shadow:none}.search-icon-box i,.stat-card.grade .stat-label,.stat-card.grade .stat-value{color:white;-webkit-text-fill-color:white}.stat-value{color:#145b50;background:none;-webkit-text-fill-color:#145b50;font-size:clamp(1.3rem,3vw,1.8rem)}.input-field{background:#f9fcfa;border:1px solid #a8bfb2;font-size:17px;min-height:52px}.input-icon{pointer-events:none}.btn{min-height:48px;touch-action:manipulation}.btn:disabled{opacity:.55;cursor:wait}.btn-primary::before{display:none}.btn:focus-visible,input:focus-visible{outline:3px solid #c69a50;outline-offset:3px}.status-message.error{color:#9c2727;background:#fff0ee}.status-message.success{color:#145b50;background:#e8f2ec}.stats-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.stat-card{overflow-wrap:anywhere;padding:14px}.table-wrapper{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}table{table-layout:fixed}th,td{padding:12px 8px;border-bottom:1px solid #d9e5dd;overflow-wrap:break-word}th:first-child,td:first-child{width:50%;text-align:right}thead{background:#e8f2ec}.row-highlight{background:#f0f6f1!important}.result-header{flex-wrap:wrap}footer{margin-top:22px;padding:16px}
+@media(max-width:820px){.content-wrapper{grid-template-columns:minmax(0,1fr)}.sidebar-card{order:0;padding:14px}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.main-container{padding:10px}.btn{padding:10px 12px}.stat-card{padding:10px 6px}th,td{font-size:.85rem;padding:9px 5px}.search-title{font-size:1.05rem}}
+@media screen{header *, .content-wrapper,#result,.status-message{animation:none!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@page{size:A4;margin:12mm}@media print{.main-container{display:none!important}#printSection>div{padding:0!important}#printSection table{break-inside:avoid}#printSection *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
   </style>
 </head>
 
@@ -741,7 +752,7 @@
     <header>
       <div class="header-badge">
         <i class="fas fa-graduation-cap"></i>
-        العام الدراسي 2025 / 2026
+        العام الدراسي 2026 / 2027
       </div>
       
       <div class="logo-wrapper">
@@ -782,7 +793,7 @@
           <i class="fas fa-id-card input-icon"></i>
           <input 
             type="text" 
-            id="studentId" 
+            id="studentId" inputmode="numeric" autocomplete="off" aria-label="الرقم التعريفي للطالب" 
             class="input-field"
             placeholder="مثال: 12345"
             onkeypress="if(event.key==='Enter'){ checkResult(); }"
@@ -794,7 +805,7 @@
             <i class="fas fa-eye"></i>
             عرض النتيجة
           </button>
-          <button class="btn btn-secondary btn-icon" onclick="loadData()" title="تحديث البيانات">
+          <button class="btn btn-secondary btn-icon" onclick="loadData()" title="تحديث البيانات" aria-label="تحديث البيانات" id="refreshBtn">
             <i class="fas fa-sync-alt"></i>
           </button>
           <button class="btn btn-secondary" id="printBtn" onclick="printTable()">
@@ -803,7 +814,7 @@
           </button>
         </div>
 
-        <div id="status" class="status-message"></div>
+        <div id="status" role="status" aria-live="polite" class="status-message"></div>
       </section>
 
       <!-- البطاقة الجانبية -->
@@ -823,7 +834,7 @@
 
     <!-- التذييل -->
     <footer>
-      <p>جميع الحقوق محفوظة &copy; 2025 | <a href="#">الأستاذ خليل البلوشي</a></p>
+      <p>جميع الحقوق محفوظة &copy; 2026 | <a href="#">الأستاذ خليل البلوشي</a></p>
     </footer>
   </div>
 
@@ -831,14 +842,18 @@
   <div id="printSection"></div>
 
   <script>
-    let results = {};
+    let results = Object.create(null);
     let currentStudentData = null;
     let loading = false;
+    let ready = false, statusTimer, currentStudentId;
+    function clearResult() { currentStudentData = null; currentStudentId = null; document.getElementById("result").textContent = ""; document.getElementById("printSection").textContent = ""; document.getElementById("printBtn").classList.remove("visible"); }
 
     const GOOGLE_SHEET_URL = "https://docs.google.com/spreadsheets/d/1bY6sJ2CaLy7olcCpmX6V7HMuoGZIC6G9VcPWpk0eFGw/gviz/tq?tqx=out:json";
 
     function setStatus(msg, type) {
+      clearTimeout(statusTimer);
       const el = document.getElementById("status");
+      el.style.display = "";
       if (!msg) { 
         el.style.display = "none"; 
         el.className = "status-message";
@@ -857,23 +872,29 @@
 
     async function loadData() {
       if (loading) return;
-      loading = true;
+      loading = true; ready = false; clearResult();
+      document.getElementById("btnShow").disabled = true;
+      document.getElementById("refreshBtn").disabled = true;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
       setStatus("جاري مزامنة البيانات من الخادم...", "loading");
       
       try {
-        const response = await fetch(GOOGLE_SHEET_URL);
+        const response = await fetch(GOOGLE_SHEET_URL, {signal:controller.signal,cache:"no-store"});
+        if (!response.ok) throw new Error("HTTP error");
         const text = await response.text();
         const cleaned = text.replace("/*O_o*/", "").replace("google.visualization.Query.setResponse(", "").replace(");", "");
         const data = JSON.parse(cleaned);
-        const rows = data.table.rows || [];
+        if (data.status === "error" || !Array.isArray(data.table?.rows)) throw new Error("Invalid response");
+        const rows = data.table.rows;
 
-        results = {};
+        results = Object.create(null);
         rows.forEach(row => {
           const c = row.c;
           if (!c || !c[0] || !c[0].v) return;
           const id = c[0].v.toString().trim();
           results[id] = {
-            name: c[1]?.v ?? "—",
+            
             oral: c[2]?.v ?? 0,
             homework: c[3]?.v ?? 0,
             listening: c[4]?.v ?? 0,
@@ -884,13 +905,12 @@
             total: (parseFloat(c[2]?.v)||0) + (parseFloat(c[3]?.v)||0) + (parseFloat(c[4]?.v)||0) + (parseFloat(c[5]?.v)||0) + (parseFloat(c[6]?.v)||0) + (parseFloat(c[7]?.v)||0)
           };
         });
+        ready = true;
         setStatus("تم تحديث قاعدة البيانات بنجاح ✓", "success");
-        setTimeout(() => setStatus("", ""), 3000);
+        statusTimer = setTimeout(() => setStatus("", ""), 3000);
       } catch (err) {
         setStatus("فشل في تحديث البيانات. تحقق من الاتصال", "error");
-      } finally { 
-        loading = false; 
-      }
+      } finally { clearTimeout(timeout); loading = false; document.getElementById("btnShow").disabled = !ready; document.getElementById("refreshBtn").disabled = false; }
     }
 
     function getLevel(s) {
@@ -901,11 +921,14 @@
       return "يحتاج تحسين (هـ)";
     }
 
+    function escapeText(v) { return String(v).replace(/[&<>"\x27]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","\x27":"&#39;"}[c])); }
     function normalize(v) { 
-      return (v === -1 || v === "-1") ? "—" : (v ?? 0); 
+      return (v === -1 || v === "-1") ? "—" : (v == null || v === "" || !Number.isFinite(Number(v)) ? "—" : Number(v)); 
     }
 
     function checkResult() {
+      if (loading || !ready) return;
+      clearResult();
       const id = document.getElementById("studentId").value.trim();
       const resDiv = document.getElementById("result");
       const printBtn = document.getElementById("printBtn");
@@ -919,7 +942,7 @@
 
       setStatus("", "");
       const st = results[id];
-      currentStudentData = st;
+      currentStudentData = st; currentStudentId = id;
       const grandTotal = st.total + (parseFloat(st.final) || 0);
 
       resDiv.innerHTML = `
@@ -1021,40 +1044,40 @@
       const ps = document.getElementById("printSection");
       
       ps.innerHTML = `
-        <div style="text-align:center; direction:rtl; font-family: 'Noto Kufi Arabic', sans-serif; padding:40px; max-width: 700px; margin: 0 auto;">
-          <div style="border: 3px solid #d4a853; border-radius: 20px; padding: 30px; background: linear-gradient(to bottom, #fefdf8, #fff);">
+        <div style="text-align:center; direction:rtl; font-family: 'Noto Sans Arabic', Tahoma, sans-serif; padding:40px; max-width: 700px; margin: 0 auto;">
+          <div style="border: 3px solid #c69a50; border-radius: 20px; padding: 30px; background: linear-gradient(to bottom, #fefdf8, #fff);">
             <div style="margin-bottom: 25px;">
-              <h1 style="color: #0a1628; font-size: 1.8rem; margin-bottom: 5px;">تقرير أداء الطالب</h1>
+              <h1 style="color: #123c37; font-size: 1.8rem; margin-bottom: 5px;">تقرير أداء الطالب</h1>
               <p style="color: #666; font-size: 1rem;">مادة اللغة العربية - مدرسة سعد بن معاذ للتعليم الأساسي</p>
             </div>
             
             <div style="display: flex; justify-content: space-between; background: #f8f6f0; padding: 15px 20px; border-radius: 10px; margin-bottom: 25px;">
-              <span><strong>رقم الطالب:</strong> ${document.getElementById("studentId").value}</span>
+              <span><strong>رقم الطالب:</strong> ${escapeText(currentStudentId)}</span>
               <span><strong>التاريخ:</strong> ${new Date().toLocaleDateString('ar-EG')}</span>
             </div>
             
             <table style="width:100%; border-collapse: collapse; margin-bottom: 25px;">
               <thead>
-                <tr style="background: #0a1628; color: #d4a853;">
+                <tr style="background: #123c37; color: #c69a50;">
                   <th style="padding: 12px; border: 1px solid #ddd;">نوع التقييم</th>
                   <th style="padding: 12px; border: 1px solid #ddd;">الدرجة</th>
                 </tr>
               </thead>
               <tbody>
                 <tr><td style="padding: 10px; border: 1px solid #ddd;">أعمال الفصل الأول (من 60)</td><td style="padding: 10px; border: 1px solid #ddd; font-weight: bold;">${st.total}</td></tr>
-                <tr><td style="padding: 10px; border: 1px solid #ddd;">الاختبار النهائي (من 40)</td><td style="padding: 10px; border: 1px solid #ddd; font-weight: bold;">${st.final}</td></tr>
-                <tr style="background: #d4a853; color: #0a1628;">
+                <tr><td style="padding: 10px; border: 1px solid #ddd;">الاختبار النهائي (من 40)</td><td style="padding: 10px; border: 1px solid #ddd; font-weight: bold;">${normalize(st.final)}</td></tr>
+                <tr style="background: #c69a50; color: #123c37;">
                   <td style="padding: 12px; border: 1px solid #ddd; font-weight: bold;">المجموع النهائي</td>
                   <td style="padding: 12px; border: 1px solid #ddd; font-weight: bold; font-size: 1.2rem;">${gt} / 100</td>
                 </tr>
-                <tr><td style="padding: 10px; border: 1px solid #ddd;">التقدير العام</td><td style="padding: 10px; border: 1px solid #ddd; font-weight: bold; color: #0a1628;">${getLevel(gt)}</td></tr>
+                <tr><td style="padding: 10px; border: 1px solid #ddd;">التقدير العام</td><td style="padding: 10px; border: 1px solid #ddd; font-weight: bold; color: #123c37;">${getLevel(gt)}</td></tr>
               </tbody>
             </table>
             
             <div style="display: flex; justify-content: space-between; margin-top: 40px; padding-top: 20px; border-top: 2px dashed #ddd;">
               <div>
                 <p style="margin-bottom: 5px; font-weight: bold;">توقيع المعلم:</p>
-                <p style="color: #0a1628;">الأستاذ خليل البلوشي</p>
+                <p style="color: #123c37;">الأستاذ خليل البلوشي</p>
               </div>
               <div>
                 <p style="margin-bottom: 5px; font-weight: bold;">توقيع ولي الأمر:</p>
@@ -1067,7 +1090,9 @@
       window.print();
     }
 
-    window.onload = loadData;
+    document.getElementById("studentId").addEventListener("input", clearResult);
+    window.addEventListener("afterprint", () => { document.getElementById("printSection").textContent = ""; });
+    window.addEventListener("DOMContentLoaded", loadData);
   </script>
 </body>
 </html>
