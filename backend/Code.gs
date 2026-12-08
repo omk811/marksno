@@ -20,8 +20,14 @@ function generatePins(){
  }finally{lock.releaseLock();}
 }
 function respond_(d){return ContentService.createTextOutput(JSON.stringify(d)).setMimeType(ContentService.MimeType.JSON);}
-function doGet(){return respond_({status:'online',version:'3.0',auth:'code-pin'});}
-function grade_(v,max){if(v===''||v===null)return null;const n=Number(v);return Number.isFinite(n)&&n>=0&&n<=max?n:null;}
+function doGet(){return respond_({status:'online',version:'3.1',auth:'code-pin'});}
+function grade_(v,max,display){
+ const valid=n=>Number.isFinite(n)&&n>=0&&n<=max;
+ if(typeof v==='number'&&valid(v))return v;
+ const t=digits_(display==null?v:display).replace(/[٫,،]/g,'.');
+ if(!/^\d+(?:\.\d+)?$/.test(t))return null;
+ const n=Number(t);return valid(n)?n:null;
+}
 function doPost(e){
  const p=e&&e.parameter||{},code=digits_(p.code||''),pin=digits_(p.pin||'');
  if(!/^[0-9A-Za-z_-]{1,40}$/.test(code)||!/^\d{8}$/.test(pin))return respond_({ok:false});
@@ -43,7 +49,7 @@ function doPost(e){
  const actual=sheet.getRange(row,12).getDisplayValue();
  if(!/^\d{8}$/.test(actual)||actual!==pin){a.n++;if(a.n>=CONFIG.MAX_ATTEMPTS)a.until=now+CONFIG.BLOCK_MS;props.setProperty(key,JSON.stringify(a));return respond_({ok:false,...(a.until?{retryAfter:900}:{})});}
  props.deleteProperty(key);
- const c=sheet.getRange(row,1,1,10).getValues()[0];
- return respond_({ok:true,grades:{oral:grade_(c[2],10),homework:grade_(c[3],5),listening:grade_(c[4],5),exam1:grade_(c[5],15),exam2:grade_(c[6],15),writing:grade_(c[7],10),final:grade_(c[9],40)}});
+ const range=sheet.getRange(row,3,1,8),c=range.getValues()[0],d=range.getDisplayValues()[0];
+ return respond_({ok:true,grades:{oral:grade_(c[0],10,d[0]),homework:grade_(c[1],5,d[1]),listening:grade_(c[2],5,d[2]),exam1:grade_(c[3],15,d[3]),exam2:grade_(c[4],15,d[4]),writing:grade_(c[5],10,d[5]),final:grade_(c[7],40,d[7])}});
  }catch(_){return respond_({ok:false});}finally{lock.releaseLock();}
 }
