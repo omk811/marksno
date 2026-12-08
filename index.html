@@ -735,7 +735,8 @@ html{-webkit-text-size-adjust:100%}body{font-family:'Noto Sans Arabic',Tahoma,Ar
 @media screen{header *, .content-wrapper,#result,.status-message{animation:none!important}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @page{size:A4;margin:12mm}@media print{.main-container{display:none!important}#printSection>div{padding:0!important}#printSection table{break-inside:avoid}#printSection *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-  </style>
+  .year-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.year-card{background:white;border:1px solid #d9e5dd;border-radius:14px;padding:18px;min-width:0}.year-card h3{color:#145b50;margin:0 0 10px}.year-card p{margin:4px 0}.year-card details{margin-top:12px}.year-card summary{cursor:pointer;font-weight:bold;padding:8px 0}.year-card.annual{grid-column:1/-1;background:#123c37;color:white;text-align:center}.year-card.annual h3{color:#f2d59d}.year-card.annual p{font-size:1.5rem;font-weight:800}.year-card td:first-child{width:67%}@media(max-width:700px){.year-grid{grid-template-columns:1fr}}@media print{.year-card{break-inside:avoid;padding:8px}.year-card td{padding:3px}.year-card.annual{color:#000;background:white}.year-card.annual h3{color:#145b50}.year-grid{gap:8px;grid-template-columns:1fr 1fr}}
+</style>
 </head>
 
 <body>
@@ -881,12 +882,28 @@ html{-webkit-text-size-adjust:100%}body{font-family:'Noto Sans Arabic',Tahoma,Ar
       if (s >= 80) return "جيد جداً (ب)";
       if (s >= 65) return "جيد (ج)";
       if (s >= 50) return "مقبول (د)";
-      return "يحتاج تحسين (هـ)";
+      return "راسب (هـ)";
     }
 
     function escapeText(v) { return String(v).replace(/[&<>"\x27]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","\x27":"&#39;"}[c])); }
     function normalize(v) { 
       return (v === -1 || v === "-1") ? "—" : (v == null || v === "" || !Number.isFinite(Number(v)) ? "—" : Number(v)); 
+    }
+
+
+    function termSummary(g){
+      if(!g)return {continuous:null,total:null};
+      const limits={oral:10,homework:5,listening:5,exam1:15,exam2:15,writing:10,final:40};
+      const valid=k=>typeof g[k]==="number"&&Number.isFinite(g[k])&&g[k]>=0&&g[k]<=limits[k];
+      const keys=Object.keys(limits).filter(k=>k!=="final");
+      const continuous=keys.every(valid)?keys.reduce((a,k)=>a+g[k],0):null;
+      return {continuous,total:continuous!==null&&valid("final")?continuous+g.final:null};
+    }
+    function annualCards(first,second){
+      const a=termSummary(first),b=termSummary(second),average=a.total!==null&&b.total!==null?(a.total+b.total)/2:null;
+      const items=[["العرض الشفوي","oral",10],["الواجب المنزلي","homework",5],["التسميع","listening",5],["الاختبار القصير الأول","exam1",15],["الاختبار القصير الثاني","exam2",15],["التعبير الكتابي","writing",10],["الامتحان النهائي","final",40]];
+      const card=(title,g,s)=>'<section class="year-card"><h3>'+title+'</h3><p>أعمال التقويم: '+normalize(s.continuous)+' / 60</p><p>نتيجة الفصل: '+normalize(s.total)+' / 100</p><strong>'+getLevel(s.total)+'</strong><details open><summary>تفاصيل الدرجات</summary><table><tbody>'+items.map(([l,k,m])=>'<tr><td>'+l+'</td><td>'+normalize(g&&g[k])+' / '+m+'</td></tr>').join('')+'</tbody></table></details></section>';
+      return '<div class="year-grid">'+card("الفصل الدراسي الأول",first,a)+card("الفصل الدراسي الثاني",second,b)+'<section class="year-card annual"><h3>مستوى الأداء السنوي في اللغة العربية</h3><p>'+ (average===null?'بانتظار اكتمال الفصلين':normalize(average)+' / 100')+'</p><strong>'+getLevel(average)+'</strong></section></div>';
     }
 
     async function checkResult() {
@@ -905,7 +922,7 @@ html{-webkit-text-size-adjust:100%}body{font-family:'Noto Sans Arabic',Tahoma,Ar
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 20000);
       setStatus("جارٍ التحقق من النتيجة...", "loading");
-      let st;
+      let st, second=null;
       try {
         const response = await fetch(API_URL, {method:"POST",body:new URLSearchParams({code,pin}),signal:controller.signal,cache:"no-store",credentials:"omit"});
         if (!response.ok) throw Error("HTTP");
@@ -914,6 +931,7 @@ html{-webkit-text-size-adjust:100%}body{font-family:'Noto Sans Arabic',Tahoma,Ar
         if (data.retryAfter) { setStatus("محاولات كثيرة. حاول بعد ١٥ دقيقة.", "error"); return; }
         if (!data.ok || !data.grades) { setStatus("تعذر العثور على النتيجة. تحقق من الكود والرمز السري.", "error"); return; }
         st = data.grades;
+        second = data.semesters?.second || null;
         const limits = {oral:10,homework:5,listening:5,exam1:15,exam2:15,writing:10,final:40};
         Object.keys(limits).forEach(k => { if (typeof st[k] !== "number" || !Number.isFinite(st[k]) || st[k]<0 || st[k]>limits[k]) st[k]=null; });
         const items = ["oral","homework","listening","exam1","exam2","writing"];
@@ -925,148 +943,14 @@ html{-webkit-text-size-adjust:100%}body{font-family:'Noto Sans Arabic',Tahoma,Ar
       currentStudentId = null;
       const grandTotal = st.total === null || st.final === null ? "—" : st.total + st.final;
 
-      resDiv.innerHTML = `
-        <div class="result-header">
-          <div class="result-title">
-            <i class="fas fa-chart-bar"></i>
-            تقرير الدرجات
-          </div>
-        </div>
-        
-        <div class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-label">أعمال الفصل الأول</div>
-            <div class="stat-value">${normalize(st.total)}<span style="font-size: 1rem; opacity: 0.7">/60</span></div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">الاختبار النهائي</div>
-            <div class="stat-value">${normalize(st.final)}<span style="font-size: 1rem; opacity: 0.7">/40</span></div>
-          </div>
-          <div class="stat-card total">
-            <div class="stat-label">المجموع الكلي</div>
-            <div class="stat-value">${grandTotal}<span style="font-size: 1rem; opacity: 0.7">/100</span></div>
-          </div>
-          <div class="stat-card grade">
-            <div class="stat-label">التقدير العام</div>
-            <div class="stat-value">${getLevel(grandTotal)}</div>
-          </div>
-        </div>
-        
-        <div class="table-card">
-          <div class="table-wrapper">
-            <table>
-              <thead>
-                <tr>
-                  <th>نوع التقييم</th>
-                  <th>الدرجة الكبرى</th>
-                  <th>درجة الطالب</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>العرض الشفوي</td>
-                  <td>10</td>
-                  <td>${normalize(st.oral)}</td>
-                </tr>
-                <tr>
-                  <td>الواجب المنزلي</td>
-                  <td>5</td>
-                  <td>${normalize(st.homework)}</td>
-                </tr>
-                <tr>
-                  <td>التسميع والاستماع</td>
-                  <td>5</td>
-                  <td>${normalize(st.listening)}</td>
-                </tr>
-                <tr>
-                  <td>الاختبار القصير 1</td>
-                  <td>15</td>
-                  <td>${normalize(st.exam1)}</td>
-                </tr>
-                <tr>
-                  <td>الاختبار القصير 2</td>
-                  <td>15</td>
-                  <td>${normalize(st.exam2)}</td>
-                </tr>
-                <tr>
-                  <td>التعبير الكتابي</td>
-                  <td>10</td>
-                  <td>${normalize(st.writing)}</td>
-                </tr>
-                <tr class="row-highlight">
-                  <td>أعمال الفصل الأول</td>
-                  <td>60</td>
-                  <td>${normalize(st.total)}</td>
-                </tr>
-                <tr class="row-highlight">
-                  <td>الاختبار النهائي</td>
-                  <td>40</td>
-                  <td>${normalize(st.final)}</td>
-                </tr>
-                <tr class="row-total">
-                  <td>المجموع النهائي</td>
-                  <td>100</td>
-                  <td>${grandTotal}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      `;
-      
+      resDiv.innerHTML = annualCards(st,second);
+      currentStudentData = {first:st,second};
       printBtn.classList.add("visible");
     }
 
-    function printTable() {
-      if (!currentStudentData) return;
-      const st = currentStudentData;
-      const gt = st.total === null || st.final === null ? "—" : st.total + st.final;
-      const ps = document.getElementById("printSection");
-      
-      ps.innerHTML = `
-        <div style="text-align:center; direction:rtl; font-family: 'Noto Sans Arabic', Tahoma, sans-serif; padding:40px; max-width: 700px; margin: 0 auto;">
-          <div style="border: 3px solid #c69a50; border-radius: 20px; padding: 30px; background: linear-gradient(to bottom, #fefdf8, #fff);">
-            <div style="margin-bottom: 25px;">
-              <h1 style="color: #123c37; font-size: 1.8rem; margin-bottom: 5px;">تقرير أداء الطالب</h1>
-              <p style="color: #666; font-size: 1rem;">مادة اللغة العربية - مدرسة سعد بن معاذ للتعليم الأساسي</p>
-            </div>
-            
-            <div style="display: flex; justify-content: space-between; background: #f8f6f0; padding: 15px 20px; border-radius: 10px; margin-bottom: 25px;">
-              <span><strong>تقرير درجات الطالب</strong></span>
-              <span><strong>التاريخ:</strong> ${new Date().toLocaleDateString('ar-EG')}</span>
-            </div>
-            
-            <table style="width:100%; border-collapse: collapse; margin-bottom: 25px;">
-              <thead>
-                <tr style="background: #123c37; color: #c69a50;">
-                  <th style="padding: 12px; border: 1px solid #ddd;">نوع التقييم</th>
-                  <th style="padding: 12px; border: 1px solid #ddd;">الدرجة</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td style="padding: 10px; border: 1px solid #ddd;">أعمال الفصل الأول (من 60)</td><td style="padding: 10px; border: 1px solid #ddd; font-weight: bold;">${normalize(st.total)}</td></tr>
-                <tr><td style="padding: 10px; border: 1px solid #ddd;">الاختبار النهائي (من 40)</td><td style="padding: 10px; border: 1px solid #ddd; font-weight: bold;">${normalize(st.final)}</td></tr>
-                <tr style="background: #c69a50; color: #123c37;">
-                  <td style="padding: 12px; border: 1px solid #ddd; font-weight: bold;">المجموع النهائي</td>
-                  <td style="padding: 12px; border: 1px solid #ddd; font-weight: bold; font-size: 1.2rem;">${gt} / 100</td>
-                </tr>
-                <tr><td style="padding: 10px; border: 1px solid #ddd;">التقدير العام</td><td style="padding: 10px; border: 1px solid #ddd; font-weight: bold; color: #123c37;">${getLevel(gt)}</td></tr>
-              </tbody>
-            </table>
-            
-            <div style="display: flex; justify-content: space-between; margin-top: 40px; padding-top: 20px; border-top: 2px dashed #ddd;">
-              <div>
-                <p style="margin-bottom: 5px; font-weight: bold;">توقيع المعلم:</p>
-                <p style="color: #123c37;">الأستاذ خليل البلوشي</p>
-              </div>
-              <div>
-                <p style="margin-bottom: 5px; font-weight: bold;">توقيع ولي الأمر:</p>
-                <p style="color: #999;">...........................</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
+    function printTable(){
+      if(!currentStudentData)return;
+      document.getElementById("printSection").innerHTML='<div dir="rtl"><h2>تقرير أداء الطالب في اللغة العربية – 2026 / 2027</h2>'+annualCards(currentStudentData.first,currentStudentData.second)+'<p>الأستاذ خليل البلوشي · تقرير متابعة غير رسمي</p></div>';
       window.print();
     }
 
