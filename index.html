@@ -785,17 +785,19 @@ html{-webkit-text-size-adjust:100%}body{font-family:'Noto Sans Arabic',Tahoma,Ar
           </div>
           <div class="search-title">
             الاستعلام عن الدرجات
-            <small>أدخل رمز الوصول الخاص بالطالب</small>
+            <small>أدخل كود الطالب والرمز السري</small>
           </div>
         </div>
 
+        <div class="input-wrapper"><label for="studentCode">كود الطالب</label><input class="input-field" id="studentCode" type="text" inputmode="numeric" autocomplete="off" maxlength="40" placeholder="الكود التعريفي"></div>
+        <label for="studentId">الرمز السري (٨ أرقام)</label>
         <div class="input-wrapper">
-          <i class="fas fa-id-card input-icon"></i>
+          <i class="fas fa-lock input-icon"></i>
           <input 
             type="password" 
-            id="studentId" inputmode="text" autocapitalize="off" spellcheck="false" autocomplete="off" aria-label="رمز الوصول الخاص بالطالب" 
+            id="studentId" inputmode="numeric" maxlength="8" autocapitalize="off" spellcheck="false" autocomplete="off" aria-label="الرمز السري" 
             class="input-field"
-            placeholder="رمز الوصول الخاص بك"
+            placeholder="الرمز السري"
             onkeypress="if(event.key==='Enter'){ checkResult(); }"
           >
         </div>
@@ -805,7 +807,7 @@ html{-webkit-text-size-adjust:100%}body{font-family:'Noto Sans Arabic',Tahoma,Ar
             <i class="fas fa-eye"></i>
             عرض النتيجة
           </button>
-          <button class="btn btn-secondary btn-icon" onclick="clearResult(); document.getElementById('studentId').value=''; setStatus('',''); document.getElementById('studentId').focus();" title="مسح الاستعلام" aria-label="مسح الاستعلام" id="refreshBtn">
+          <button class="btn btn-secondary btn-icon" onclick="clearResult(); document.getElementById('studentId').value=''; document.getElementById('studentCode').value=''; setStatus('',''); document.getElementById('studentId').focus();" title="مسح الاستعلام" aria-label="مسح الاستعلام" id="refreshBtn">
             <i class="fas fa-eraser"></i>
           </button>
           <button class="btn btn-secondary" id="printBtn" onclick="printTable()">
@@ -891,9 +893,11 @@ html{-webkit-text-size-adjust:100%}body{font-family:'Noto Sans Arabic',Tahoma,Ar
       if (loading || !API_URL) return;
       clearResult();
       const input = document.getElementById("studentId");
-      const token = input.value.trim();
+      const digits = v => v.trim().replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)-(c.charCodeAt(0)<1776?1632:1776)));
+      const code = digits(document.getElementById("studentCode").value);
+      const pin = digits(input.value);
       if (!PRIVACY_VERIFIED) { setStatus("الخدمة قيد التأمين؛ يرجى المحاولة بعد اعتمادها.", "error"); return; }
-      if (!/^[A-Za-z0-9_-]{32,128}$/.test(token)) { setStatus("تحقق من رمز الوصول الخاص بك.", "error"); return; }
+      if (!/^[0-9A-Za-z_-]{1,40}$/.test(code) || !/^\d{8}$/.test(pin)) { setStatus("تحقق من الكود والرمز السري المكوّن من ٨ أرقام.", "error"); return; }
       const resDiv = document.getElementById("result");
       const printBtn = document.getElementById("printBtn");
       const btn = document.getElementById("btnShow");
@@ -903,11 +907,12 @@ html{-webkit-text-size-adjust:100%}body{font-family:'Noto Sans Arabic',Tahoma,Ar
       setStatus("جارٍ التحقق من النتيجة...", "loading");
       let st;
       try {
-        const response = await fetch(API_URL, {method:"POST",body:new URLSearchParams({token}),signal:controller.signal,cache:"no-store",credentials:"omit"});
+        const response = await fetch(API_URL, {method:"POST",body:new URLSearchParams({code,pin}),signal:controller.signal,cache:"no-store",credentials:"omit"});
         if (!response.ok) throw Error("HTTP");
         const data = await response.json();
-        if (input.value.trim() !== token) { setStatus("", ""); return; }
-        if (!data.ok || !data.grades) { setStatus("تعذر العثور على النتيجة. تحقق من الرمز.", "error"); return; }
+        if (digits(input.value) !== pin || digits(document.getElementById("studentCode").value) !== code) { setStatus("", ""); return; }
+        if (data.retryAfter) { setStatus("محاولات كثيرة. حاول بعد ١٥ دقيقة.", "error"); return; }
+        if (!data.ok || !data.grades) { setStatus("تعذر العثور على النتيجة. تحقق من الكود والرمز السري.", "error"); return; }
         st = data.grades;
         const limits = {oral:10,homework:5,listening:5,exam1:15,exam2:15,writing:10,final:40};
         Object.keys(limits).forEach(k => { if (typeof st[k] !== "number" || !Number.isFinite(st[k]) || st[k]<0 || st[k]>limits[k]) st[k]=null; });
@@ -1066,6 +1071,7 @@ html{-webkit-text-size-adjust:100%}body{font-family:'Noto Sans Arabic',Tahoma,Ar
     }
 
     document.getElementById("studentId").addEventListener("input", clearResult);
+    document.getElementById("studentCode").addEventListener("input", clearResult);
     window.addEventListener("afterprint", () => { document.getElementById("printSection").textContent = ""; });
     window.addEventListener("DOMContentLoaded", loadData);
   </script>
