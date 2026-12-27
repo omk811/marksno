@@ -1,10 +1,71 @@
-<!doctype html><html lang="ar" dir="rtl"><head><base target="_top"><style>
-*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#f3f6f3;color:#18332e;font:16px/1.75 Tahoma,Arial,sans-serif}main{max-width:1100px;margin:auto;padding:18px}header{background:#123c37;color:#fff;padding:20px;border-radius:16px;border-bottom:4px solid #c69a50}header p{color:#f2d59d}h1,h2,h3,p{margin:0 0 10px}h1{font-size:clamp(1.3rem,3vw,1.9rem)}h2{font-size:1.25rem}section{background:white;border:1px solid #d9e5dd;border-radius:14px;padding:16px;margin:14px 0}input,select,button,textarea{font:inherit;min-height:44px;padding:8px 10px;border:1px solid #a6bbb0;border-radius:8px;max-width:100%}button{background:#145b50;color:white;cursor:pointer;font-weight:bold}button.secondary{background:#fff;color:#145b50}button:disabled{opacity:.5;cursor:not-allowed}label{display:grid;gap:5px;font-weight:bold}.row,.fields,.stats{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.fields>label{flex:1 1 180px;min-width:0}.stats>div{flex:1 1 140px;background:#eef4ef;border-radius:10px;padding:12px}.stats strong{display:block;font-size:1.5rem}.toolbar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{text-align:center;padding:9px 5px;border-bottom:1px solid #d9e5dd}th{background:#e8f1ea}th:first-child,td:first-child{text-align:right;width:36%}td input{width:100%;max-width:110px;text-align:center;direction:ltr;font-weight:bold}td input.changed{border:2px solid #ad7822;background:#fff7e6}td small{display:block;font-size:.75rem;color:#925415}.summary{font-size:1.05rem;font-weight:bold}.critical{border-right:4px solid #b58134;background:#fff9ed;padding:12px;border-radius:8px;margin:12px 0}.note{font-size:.9rem;color:#536a60}.confirm{display:flex;gap:8px;align-items:center;font-weight:normal}.confirm input{min-height:auto;width:19px;height:19px}#loginPanel{max-width:440px;margin:24px auto}#loginPanel input,#loginPanel button{width:100%;margin:8px 0}#status{min-height:24px;overflow-wrap:anywhere}.actions{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1 1 180px}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #c69a50;outline-offset:2px}@media(max-width:600px){main{padding:8px}section{padding:10px}header{padding:14px}th,td{font-size:.82rem;padding:7px 2px}td input{padding:4px;font-size:1rem;min-width:0}th:first-child,td:first-child{width:35%}.fields>label{flex-basis:100%}}
-.fields select,.fields input,.fields textarea{width:100%;min-width:0}.fields>label{min-width:0;overflow-wrap:anywhere}.table-wrap{max-width:100%}main{width:100%}section{min-width:0}.fields select{overflow:hidden;text-overflow:ellipsis}
-</style></head><body><main><header><h1>لوحة المعلم · مراجعة التحصيل الدراسي</h1><p>الأستاذ خليل البلوشي | اللغة العربية · الصف الخامس</p></header>
-<section id="loginPanel"><h2>دخول المعلم</h2><form id="loginForm"><label for="password">الرمز السري</label><input id="password" type="password" autocomplete="current-password" required maxlength="256"><button id="loginBtn">دخول</button></form><p id="loginStatus" role="status"></p></section>
+<!doctype html><html lang="ar" dir="rtl"><head><base target="_top">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#0b3d36;--teal2:#145b50;--gold:#c69a50;--gold2:#a87c33;--cream:#faf6ec;--ink:#18332e;--muted:#5b7268;--line:#dce6dd;--card:#fff;--soft:#eef4ef;--warn-bg:#fff8ea;--warn-line:#e3c07a;--radius:18px;--shadow:0 10px 30px rgba(11,61,54,.10)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:linear-gradient(180deg,#f3efe2 0,#faf6ec 220px,#f7f4ea 100%);color:var(--ink);font:16px/1.75 Tajawal,Tahoma,Arial,sans-serif}
+main{max-width:1080px;margin:auto;padding:20px 16px 40px;width:100%}
+header{position:relative;overflow:hidden;background:linear-gradient(135deg,#0b3d36,#145b50 70%);color:#fff;padding:26px 24px;border-radius:22px;border-bottom:5px solid var(--gold);box-shadow:var(--shadow)}
+header::after{content:"ض";position:absolute;inset-inline-end:6px;top:-46px;font-size:170px;font-weight:900;color:rgba(198,154,80,.16);line-height:1;pointer-events:none}
+header .kicker{display:inline-block;background:rgba(198,154,80,.18);border:1px solid rgba(198,154,80,.55);color:#f2d59d;border-radius:999px;padding:2px 14px;font-size:.85rem;font-weight:700;margin-bottom:8px}
+h1,h2,h3,p{margin:0 0 10px}h1{font-size:clamp(1.45rem,3.4vw,2.1rem);font-weight:900;line-height:1.35}
+header p{color:#f2d59d;font-weight:500;margin:0}
+h2{font-size:1.2rem;font-weight:800;color:var(--teal)}
+section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:16px 0;box-shadow:0 4px 16px rgba(11,61,54,.06);min-width:0}
+input,select,button,textarea{font:inherit;min-height:48px;padding:9px 12px;border:1.5px solid #b7cabd;border-radius:12px;max-width:100%;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{border-color:var(--teal2);outline:3px solid rgba(198,154,80,.45);outline-offset:1px}
+button{background:linear-gradient(135deg,var(--teal2),var(--teal));color:#fff;cursor:pointer;font-weight:800;border-color:transparent;transition:transform .12s ease,box-shadow .12s ease}
+button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 16px rgba(11,61,54,.22)}
+button.secondary{background:#fff;color:var(--teal2);border-color:#a8bfb2}
+button:disabled{opacity:.5;cursor:not-allowed}
+label{display:grid;gap:6px;font-weight:700;color:var(--teal)}
+.row,.fields,.stats{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.fields>label{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+.fields select,.fields input,.fields textarea{width:100%;min-width:0}
+.fields select{overflow:hidden;text-overflow:ellipsis}
+.stats{margin:6px 0 4px}
+.stats>div{flex:1 1 150px;background:linear-gradient(180deg,#f4f8f3,var(--soft));border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:14px;padding:12px 14px;color:var(--muted);font-weight:700;font-size:.92rem}
+.stats strong{display:block;font-size:1.9rem;line-height:1.25;color:var(--teal);font-weight:900}
+.toolbar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.table-wrap{overflow-x:auto;max-width:100%;border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th,td{text-align:center;padding:10px 6px;border-bottom:1px solid var(--line)}
+thead th{background:var(--teal);color:#fff;font-weight:800}
+tbody tr:nth-child(even){background:#f7faf6}
+tbody tr:hover{background:#f0f5ee}
+th:first-child,td:first-child{text-align:right;width:34%;font-weight:700}
+tfoot th,tfoot td{background:#f6ecd7;font-weight:800;color:var(--teal);border-top:2px solid var(--gold)}
+td input{width:100%;max-width:120px;text-align:center;direction:ltr;font-weight:800;font-size:1.05rem;min-height:46px}
+td input.changed{border:2px solid var(--gold2);background:#fff7e6}
+td small{display:block;font-size:.78rem;color:#925415;font-weight:700}
+.summary{font-size:1.05rem;font-weight:800;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+#annual{background:#f6ecd7;border-color:#e8d9b8;color:var(--teal);margin-top:14px;text-align:center;font-size:1.15rem}
+.critical{border:1.5px solid var(--warn-line);border-inline-start:6px solid var(--gold2);background:var(--warn-bg);padding:12px 14px;border-radius:12px;margin:12px 0;font-weight:700}
+.note{font-size:.92rem;color:var(--muted)}
+.confirm{display:flex;gap:10px;align-items:flex-start;font-weight:500;color:var(--ink)}
+.confirm input{min-height:auto;width:21px;height:21px;margin-top:5px;accent-color:var(--teal2);flex:none}
+#loginPanel{max-width:460px;margin:28px auto;text-align:center;padding:28px 24px}
+#loginPanel .lock{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;background:linear-gradient(135deg,var(--teal2),var(--teal));color:#f2d59d;display:grid;place-items:center;font-size:30px;font-weight:900;border:3px solid var(--gold)}
+#loginPanel label{text-align:right}
+#loginPanel input,#loginPanel button{width:100%;margin:8px 0;text-align:center}
+#loginPanel input{font-size:1.15rem;letter-spacing:2px}
+#loginStatus{color:#9c3d2e;font-weight:700;min-height:26px}
+#status{min-height:26px;overflow-wrap:anywhere;color:var(--teal2);font-weight:700}
+.actions{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
+.actions button{flex:1 1 200px;min-height:54px;font-size:1.05rem}
+#approvalPanel{border:1.5px dashed var(--warn-line);background:var(--warn-bg);border-radius:14px;padding:16px;margin-top:14px;display:grid;gap:12px}
+footer{text-align:center;color:var(--muted);font-size:.9rem;margin-top:22px}
+footer b{color:var(--gold2)}
+@media(max-width:600px){main{padding:10px 8px 28px}section{padding:14px 12px}header{padding:20px 16px}header::after{font-size:120px;top:-30px}th,td{font-size:.85rem;padding:8px 3px}td input{padding:5px 2px;font-size:1rem;min-width:0}th:first-child,td:first-child{width:33%}.fields>label{flex-basis:100%}.stats>div{flex-basis:calc(50% - 6px)}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style></head><body><main><header><span class="kicker">بوابة نتائج الطلاب</span><h1>لوحة المعلم · مراجعة التحصيل الدراسي</h1><p>الأستاذ خليل البلوشي | اللغة العربية · الصف الخامس</p></header>
+<section id="loginPanel"><div class="lock" aria-hidden="true">ض</div><h2>دخول المعلم</h2><form id="loginForm"><label for="password">الرمز السري</label><input id="password" type="password" autocomplete="current-password" required maxlength="256" placeholder="••••••••"><button id="loginBtn">دخول اللوحة</button></form><p id="loginStatus" role="status"></p><p class="note">دخول خاص بالمعلم، والجلسة تنتهي تلقائيًا بعد ٣٠ دقيقة من الخمول.</p></section>
 <div id="dashboard" hidden><section><div class="toolbar"><h2>اختيار الطالب</h2><div class="row"><button id="reload" class="secondary">تحديث البيانات</button><button id="logout" class="secondary">تسجيل الخروج</button></div></div><div class="stats" id="stats"></div><p id="status" role="status" aria-live="polite"></p><div class="fields"><label>الشعبة<select id="section"><option value="">اختر الشعبة</option><option value="1">خامس ١</option><option value="2">خامس ٢</option><option value="3">خامس ٣</option></select></label><label>تصفية<select id="filter"><option value="">جميع الطلاب</option><option value="critical">الدرجة الحرجة</option><option value="missing">الدرجات غير المكتملة</option><option value="invalid">قيم تحتاج مراجعة</option></select></label><label>الطالب<select id="studentSelect" disabled><option value="">اختر الشعبة أولًا</option></select></label></div></section>
-<section id="editor" hidden><h2 id="student"></h2><div id="summary" class="summary"></div><div id="critical" class="critical" hidden></div><form id="form"><div class="table-wrap"><table><thead><tr><th>أداة التقويم</th><th>الكبرى</th><th>الفصل الأول</th><th>الفصل الثاني</th></tr></thead><tbody id="grades"></tbody><tfoot><tr><th>مجموع التقويم</th><td>60</td><td id="cont0"></td><td id="cont1"></td></tr><tr><th>نتيجة الفصل</th><td>100</td><td id="total0"></td><td id="total1"></td></tr></tfoot></table></div><p id="annual" class="summary"></p><p class="note">القيمة الفارغة تعني أن الدرجة لم تُرصد. الأرقام المعروضة أثناء التحرير معاينة وليست نتيجة محفوظة.</p><div class="fields"><label>نوع العملية<select id="mode"><option value="normal">رصد أو تعديل اعتيادي</option><option value="critical1">معالجة حرجة – الفصل الأول</option><option value="criticalAnnual">معالجة حرجة – متوسط الفصلين (الدور الأول)</option></select></label><label>سبب الرصد أو التعديل<input id="reason" required maxlength="500" value="رصد ومراجعة الدرجات"></label></div><div id="approvalPanel" hidden><label>مرجع اعتماد لجنة إدارة الامتحانات<input id="approval" maxlength="250"></label><label class="confirm"><input type="checkbox" id="confirmed">أؤكد مراجعة الورقة الامتحانية أولًا، ثم الأدوات التحريرية عند الحاجة، وثبوت الاستحقاق واستكمال إجراءات الاعتماد.</label><p class="note">أدخل يدويًا الزيادة المستحقة فقط في الأداة التحريرية المناسبة. لا يُمنح الطالب درجات آليًا. الواجب لا يعالج هنا إلا إذا كان تحريريًا. معالجة الدور الثاني ليست ضمن هذه الواجهة.</p></div><div class="actions"><button id="save" type="submit">حفظ جميع التعديلات</button><button type="button" class="secondary" id="resetGradesBtn">إلغاء التعديلات</button></div></form></section></div></main><script>
+<section id="editor" hidden><h2 id="student"></h2><div id="summary" class="summary"></div><div id="critical" class="critical" hidden></div><form id="form"><div class="table-wrap"><table><thead><tr><th>أداة التقويم</th><th>الكبرى</th><th>الفصل الأول</th><th>الفصل الثاني</th></tr></thead><tbody id="grades"></tbody><tfoot><tr><th>مجموع التقويم</th><td>60</td><td id="cont0"></td><td id="cont1"></td></tr><tr><th>نتيجة الفصل</th><td>100</td><td id="total0"></td><td id="total1"></td></tr></tfoot></table></div><p id="annual" class="summary"></p><p class="note">القيمة الفارغة تعني أن الدرجة لم تُرصد. الأرقام المعروضة أثناء التحرير معاينة وليست نتيجة محفوظة، ولا يُحفظ شيء إلا بضغط زر الحفظ.</p><div class="fields"><label>نوع العملية<select id="mode"><option value="normal">رصد أو تعديل اعتيادي</option><option value="critical1">معالجة حرجة – الفصل الأول</option><option value="criticalAnnual">معالجة حرجة – متوسط الفصلين (الدور الأول)</option></select></label><label>سبب الرصد أو التعديل<input id="reason" required maxlength="500" value="رصد ومراجعة الدرجات"></label></div><div id="approvalPanel" hidden><label>مرجع اعتماد لجنة إدارة الامتحانات<input id="approval" maxlength="250"></label><label class="confirm"><input type="checkbox" id="confirmed">أؤكد مراجعة الورقة الامتحانية أولًا، ثم الأدوات التحريرية عند الحاجة، وثبوت الاستحقاق واستكمال إجراءات الاعتماد.</label><p class="note">أدخل يدويًا الزيادة المستحقة فقط في الأداة التحريرية المناسبة. لا يُمنح الطالب درجات آليًا. الواجب لا يعالج هنا إلا إذا كان تحريريًا. معالجة الدور الثاني ليست ضمن هذه الواجهة.</p></div><div class="actions"><button id="save" type="submit">حفظ جميع التعديلات</button><button type="button" class="secondary" id="resetGradesBtn">إلغاء التعديلات</button></div></form></section></div>
+<footer>إعداد <b>الأستاذ خليل البلوشي</b> · كل تعديل يُوثَّق في سجل مراجعة الدرجات</footer></main>
+<script>
 const el=id=>document.getElementById(id);let model=null,selected=null,token=null,timer=null,epoch=0,busy=false;
 const status=t=>el('status').textContent=t;
 const fmt=v=>v==null?'—':String(Number(v.toFixed(8)));
