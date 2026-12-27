@@ -5,7 +5,7 @@
   <title>بوابة نتائج الطلاب | الأستاذ خليل البلوشي</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   
-  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 
   <style>
@@ -808,36 +808,27 @@ body.print-preview-open .main-container{display:none!important}
 }
 
 
-/* === دلع ياسمين: طبقة إخراج بهوية القناة (شاشة فقط، الطباعة كما هي) === */
-@media screen{
- body{font-family:Tajawal,Tahoma,Arial,sans-serif;background:linear-gradient(180deg,#f1ecdc 0,#faf6ec 260px,#f7f4ea 100%);color:#18332e}
- .bg-pattern,.geometric-decoration{display:none}
- header{position:relative;overflow:hidden;border-radius:26px;border-bottom:5px solid var(--gold);box-shadow:0 14px 36px rgba(11,61,54,.20)}
- header::after{content:"ض";position:absolute;inset-inline-end:2px;top:-58px;font-size:210px;font-weight:900;color:rgba(198,154,80,.15);line-height:1;pointer-events:none;font-family:Tajawal,Tahoma,sans-serif}
- .header-badge{background:rgba(198,154,80,.18);border:1px solid rgba(198,154,80,.55);color:#f2d59d}
- .logo-icon{background:linear-gradient(135deg,#145b50,#0b3d36);border:3px solid var(--gold);color:#f2d59d}
- .card{border-radius:22px;border:1px solid #dce6dd;box-shadow:0 8px 26px rgba(11,61,54,.08)}
- .search-icon-box{background:linear-gradient(135deg,#145b50,#0b3d36);color:#f2d59d;border:2px solid var(--gold)}
- .input-field{border:1.5px solid #b7cabd;border-radius:14px;background:#fbfdfb;font-weight:700}
- .input-field:focus{border-color:#145b50;outline:3px solid rgba(198,154,80,.45);outline-offset:1px}
- .btn{border-radius:14px;font-weight:800;transition:transform .12s ease,box-shadow .12s ease}
- .btn-primary{background:linear-gradient(135deg,#145b50,#0b3d36);color:#fff;border:1px solid transparent}
- .btn-primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 8px 20px rgba(11,61,54,.25)}
- .btn-secondary{background:#fff;color:#145b50;border:1.5px solid #a8bfb2}
- .sidebar-card{background:linear-gradient(160deg,#eef4ef,#f6ecd7)}
- .quote-text{font-family:Amiri,serif;font-size:1.35rem;line-height:2;color:#0b3d36}
- .quote-author{color:#a87c33;font-weight:800}
- .year-results .year-card{border-radius:20px;box-shadow:0 8px 26px rgba(11,61,54,.08)}
- .year-results .annual-result{position:relative;overflow:hidden;border-radius:20px;border-bottom:5px solid var(--gold)}
- .year-results .annual-result::after{content:"ض";position:absolute;inset-inline-end:8px;top:-40px;font-size:130px;font-weight:900;color:rgba(198,154,80,.16);line-height:1;pointer-events:none}
- .teacher-access{border-radius:999px;padding:10px 22px;box-shadow:0 4px 14px rgba(11,61,54,.10)}
- footer p{color:#5b7268}
- @media(prefers-reduced-motion:reduce){.btn{transition:none}}
-}
+/* نافذة إغلاق ثابتة للمراجعة النهائية */
+.closure-overlay{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:rgba(11,61,54,.72);backdrop-filter:blur(4px)}
+.closure-card{max-width:520px;width:100%;text-align:center;background:#faf6ec;border:2px solid #c69a50;border-radius:24px;padding:34px 26px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.closure-card .closure-mark{width:72px;height:72px;margin:0 auto 16px;border-radius:50%;background:linear-gradient(135deg,#145b50,#0b3d36);border:3px solid #c69a50;color:#f2d59d;display:grid;place-items:center;font-size:34px;font-weight:900}
+.closure-card h2{color:#0b3d36;font-size:clamp(1.4rem,5vw,1.9rem);font-weight:900;line-height:1.5;margin:0 0 10px}
+.closure-card p{color:#5b7268;margin:0}
+.closure-card .closure-sign{margin-top:16px;color:#a87c33;font-weight:800}
+@media print{.closure-overlay{display:none!important}}
 </style>
 </head>
 
 <body>
+  <div class="closure-overlay" role="alertdialog" aria-modal="true" aria-labelledby="closureTitle">
+    <div class="closure-card">
+      <div class="closure-mark" aria-hidden="true">ض</div>
+      <h2 id="closureTitle">تم الغلق من أجل المراجعة النهائية</h2>
+      <p>بوابة نتائج الطلاب مغلقة مؤقتًا حتى اكتمال المراجعة النهائية للدرجات.</p>
+      <p class="closure-sign">الأستاذ خليل البلوشي</p>
+    </div>
+  </div>
+
   <!-- الخلفية المتحركة -->
   <div class="bg-pattern"></div>
   
