@@ -938,6 +938,7 @@ body.print-preview-open .main-container{display:none!important}
   <script>
     
     const PRIVACY_VERIFIED = true;
+    const PORTAL_CLOSED = true; // إغلاق فعلي: الاستعلام معطّل ما دامت النافذة ثابتة؛ للفتح اجعلها false وأزل النافذة
     let currentStudentData = null;
     let loading = false;
     let ready = false, statusTimer, currentStudentId;
@@ -965,7 +966,7 @@ body.print-preview-open .main-container{display:none!important}
       el.innerHTML = `<i class="fas ${icon}"></i> <span>${msg}</span>`;
     }
 
-    function loadData() { clearResult(); if (!API_URL || !PRIVACY_VERIFIED) setStatus("الاستعلام الآمن قيد التهيئة.", "loading"); else setStatus("", ""); document.getElementById("btnShow").disabled = !API_URL || !PRIVACY_VERIFIED; }
+    function loadData() { clearResult(); if (!API_URL || !PRIVACY_VERIFIED) setStatus("الاستعلام الآمن قيد التهيئة.", "loading"); else setStatus("", ""); document.getElementById("btnShow").disabled = !API_URL || !PRIVACY_VERIFIED || PORTAL_CLOSED; }
 
         function getLevel(s) {
       if (typeof s !== "number" || !Number.isFinite(s)) return "غير مكتمل";
@@ -1011,7 +1012,7 @@ body.print-preview-open .main-container{display:none!important}
     }
 
     async function checkResult() {
-      if (loading || !API_URL) return;
+      if (loading || !API_URL || PORTAL_CLOSED) return;
       clearResult();
       const input = document.getElementById("studentId");
       const digits = v => v.trim().replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)-(c.charCodeAt(0)<1776?1632:1776)));
@@ -1041,7 +1042,7 @@ body.print-preview-open .main-container{display:none!important}
         const items = ["oral","homework","listening","exam1","exam2","writing"];
         st.total = items.every(k=>st[k]!==null) ? items.reduce((a,k)=>a+st[k],0) : null;
       } catch (_) { setStatus("تعذر الاتصال بخدمة النتائج. حاول مجددًا.", "error"); return; }
-      finally { clearTimeout(timeout); loading = false; btn.disabled = !API_URL || !PRIVACY_VERIFIED; }
+      finally { clearTimeout(timeout); loading = false; btn.disabled = !API_URL || !PRIVACY_VERIFIED || PORTAL_CLOSED; }
       setStatus("", "");
       currentStudentData = st;
       currentStudentId = null;
